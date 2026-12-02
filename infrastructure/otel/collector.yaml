@@ -10,8 +10,13 @@ processors:
   batch:
 
 exporters:
-  prometheus:
-    endpoint: 0.0.0.0:8889
+  otlphttp/victoriametrics:
+    metrics_endpoint: http://victoriametrics:8428/opentelemetry/v1/metrics
+    timeout: 5s
+    compression: gzip
+    encoding: proto
+    tls:
+      insecure: true
 
   debug:
     verbosity: detailed
@@ -21,4 +26,4 @@ service:
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [prometheus, debug]
+      exporters: [otlphttp/victoriametrics, debug]

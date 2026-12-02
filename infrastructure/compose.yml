@@ -54,21 +54,29 @@ services:
       - "4318:4318" # OTLP HTTP
       - "8889:8889" # Prometheus exporter
 
-  prometheus:
-    image: prom/prometheus:latest
-    volumes:
-      - ./otel/prometheus.yaml:/etc/prometheus/prometheus.yml
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:latest
+    container_name: dev-victoriametrics
     ports:
-      - "9090:9090"
-    depends_on:
-      - otel-collector
+      - "8428:8428"
+    volumes:
+      - victoria_data:/victoria-metrics-data
+      - ./otel/prometheus.yaml:/etc/victoria-metrics/prometheus.yml
+    command:
+      - "-storageDataPath=/victoria-metrics-data"
+      - "-promscrape.config=/etc/victoria-metrics/prometheus.yml"
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana:latest
+    container_name: dev-grafana
     ports:
       - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
     depends_on:
-      - prometheus
+      - victoriametrics
+    restart: unless-stopped
 
   gcs:
     image: fsouza/fake-gcs-server:1.56.1
@@ -85,3 +93,5 @@ volumes:
   redis_data:
   mongodb_data:
   kafka_data:
+  victoria_data:
+  grafana_data:
